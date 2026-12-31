@@ -1,0 +1,6 @@
+# 文字のファイルは、どのパソコンでも LF のままにする
+* text=auto eol=lf
+
+# モデルと写真は変換しない
+*.z binary
+*.jpg binary

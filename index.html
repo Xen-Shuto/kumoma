@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2f86d6">
+<title>雲間飛行</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f86d6'/%3E%3Cpath d='M5 17 28 6 19 26l-5-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=b37e74896e">
+</head>
+<body class="loading">
+<canvas id="view" aria-label="雲間飛行のゲーム画面"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="hud">
+  <canvas id="visor" aria-hidden="true"></canvas>
+  <div id="top">
+    <button id="b-home" class="pill" title="帰還方向へ機首を向ける"><kbd>R</kbd><span id="home-to">帰還方向へ</span></button>
+    <canvas id="compass"></canvas>
+    <div id="prompts"></div>
+  </div>
+  <div id="tools">
+    <button id="b-view" title="視点を切り替える" aria-label="視点を切り替える"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="b-loop" title="宙返り" aria-label="宙返り"><svg viewBox="0 0 24 24"><path d="M2.5 19.5H12a7.2 7.2 0 1 0-6.6-4.3"/><path d="M12 19.5h9.5m-3.2-3 3.2 3-3.2 3"/></svg></button>
+    <button id="b-sound" class="off" title="効果音の音量" aria-label="効果音の音量" aria-expanded="false" aria-controls="vol-pop"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5Z"/><path class="w" d="M15.4 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    <button id="b-full" title="全画面" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="b-pause" title="一時停止" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+  </div>
+  <div id="vol-pop" hidden><input type="range" min="0" max="100" step="5" aria-label="効果音の音量（上端でミュート、下端で最大）" aria-orientation="vertical"></div>
+  <div id="hints"></div>
+  <div id="saved" role="status"></div>
+  <div id="toast" role="status"></div>
+  <button id="t-boost" class="round">加速</button>
+  <button id="t-jump" class="round">ジャンプ</button>
+</div>
+
+<main id="title">
+  <h1>雲間飛行</h1>
+  <div id="start"><p>行き先は、空で決める。</p><div id="roster"></div>
+    <div id="extras"><button id="b-story" aria-haspopup="dialog">あるようで無いストーリー</button><button id="b-load" aria-haspopup="dialog">記録の読み込み</button><button id="t-sound" aria-pressed="false">効果音 <b>OFF</b></button><label class="vol">音量 <input type="range" min="5" max="100" step="5" aria-label="効果音の音量"><output></output></label></div></div>
+</main>
+
+<dialog id="story" aria-label="あるようで無いストーリー">
+  <div class="tale">
+    <p>ある日、突然重力が狂った。</p>
+    <p>地上は崩壊して宙へと舞い、浮遊島となった。</p>
+    <p>海や地上があった場所は、雲海の遥か下。</p>
+    <p>航空機を持つものは地上へと降り立とうとしたが、それは雲海に阻まれた。</p>
+    <p>運よく浮遊島に取り残された人々は、状況に適応して何とか生き延びている。</p>
+    <button id="story-close">閉じる</button>
+  </div>
+</dialog>
+
+<dialog id="sign" aria-labelledby="sign-from sign-text">
+  <div>
+    <small id="sign-from"></small>
+    <p id="sign-text"></p>
+    <p id="sign-note"></p>
+    <button id="sign-close">閉じる</button>
+  </div>
+</dialog>
+
+<dialog id="talk" aria-labelledby="talk-name" aria-describedby="talk-text">
+  <div>
+    <b id="talk-name"></b>
+    <p id="talk-text"></p>
+    <button id="talk-close"><kbd>E</kbd>閉じる</button>
+  </div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-text">
+  <div class="tale">
+    <p id="ask-text"></p>
+    <div class="row"><button id="ask-no">やめる</button><button id="ask-yes" class="main"></button></div>
+  </div>
+</dialog>
+
+<dialog id="record" aria-labelledby="record-title">
+  <div class="tale">
+    <h2 id="record-title"></h2>
+    <p id="record-note"></p>
+    <textarea id="record-text" rows="5" spellcheck="false" autocomplete="off" aria-labelledby="record-title"></textarea>
+    <p id="record-msg" role="status"></p>
+    <div class="row"><button id="record-close">閉じる</button><button id="record-go" class="main"></button></div>
+  </div>
+</dialog>
+
+<section id="menu" aria-label="一時停止">
+  <div class="sheet">
+    <h2>一時停止</h2>
+    <div class="row"><button id="resume" class="main">再開する</button><button id="again">タイトルへ</button></div>
+    <div class="seg tabs" id="seg-tab"><button data-v="trip">旅</button><button data-v="set">設定</button><button data-v="keys">操作</button></div>
+    <div class="page" data-page="trip">
+      <h3>仲間 <small id="crew-note"></small></h3><div id="crew"></div>
+      <h3>行き先 <small id="goal-note"></small></h3><div id="goals"></div>
+      <h3>記録 <small id="rec-note"></small></h3>
+      <div class="row small"><button id="b-export">書き出す</button><button id="b-import">読み込む</button></div>
+    </div>
+    <div class="page" data-page="set">
+    <h3>空の時間 <small id="sky-now"></small></h3>
+    <div class="seg" id="seg-time"><button data-v="auto">自動</button><button data-v="dawn">日の出</button><button data-v="day">昼</button><button data-v="dusk">日の入り</button><button data-v="night">夜</button></div>
+    <h3>効果音</h3>
+    <div class="sound"><button id="s-sound" aria-pressed="false">効果音 <b>OFF</b></button><label class="vol">音量 <input type="range" min="5" max="100" step="5" aria-label="効果音の音量"><output></output></label></div>
+    <h3>画質</h3>
+    <div class="seg" id="seg-q"><button data-v="auto">自動</button><button data-v="low">軽量</button><button data-v="mid">標準</button><button data-v="high">高精細</button></div>
+    </div>
+    <div class="page" data-page="keys">
+    <dl class="keys pc">
+      <dt>W・↑ ／ S・↓</dt><dd>機首を下げる ／ 上げる</dd><dt>A・← ／ D・→</dt><dd>左右に旋回</dd><dt>Space ／ Shift</dt><dd>長押しで加速 ／ 減速</dd><dt>L</dt><dd>宙返り（下降しながらで下向き）</dd><dt>E</dt><dd>着陸・乗り降り。翼で飛ぶ機体は着地・飛び立つ</dd><dt>R ／ V</dt><dd>帰還方向（選んだ行き先）へ ／ 視点</dd><dt>C</dt><dd>拠点で、仲間と交代</dd><dt>地上</dt><dd>WASD で走る、Shift を押している間は歩く、Space でジャンプ</dd>
+    </dl>
+    <dl class="keys sp">
+      <dt>空中</dt><dd>ドラッグした方向へ向きを変える。下へ引くと上昇</dd><dt>加速</dt><dd>右下のボタンを長押し</dd><dt>地上・左側</dt><dd>小さくドラッグで歩く、大きくで走る</dd><dt>地上・右側</dt><dd>ドラッグで見回す</dd><dt>飛び立つ・着地</dt><dd>上に出るボタンを押す</dd>
+    </dl>
+    </div>
+  </div>
+</section>
+<div id="load">空を準備しています</div>
+<div id="fatal" hidden>描画が中断されました。ページを再読み込みしてください。</div>
+<script src="app.js?v=0b2fb4150f"></script>
+</body>
+</html>
